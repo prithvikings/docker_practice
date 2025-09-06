@@ -16,7 +16,7 @@ export const AuthProvider = ({ children }) => {
             try {
                 // This is a simple check. The backend should have a route to verify the token.
                 // A better approach would be to have a protected route that returns 200 on success.
-                const response = await fetch("http://localhost:3000/auth/status", {
+                const response = await fetch("https://todo-fullstack-630q.onrender.com/auth/status", {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
@@ -42,7 +42,7 @@ export const AuthProvider = ({ children }) => {
 
     const handleLogout = async () => {
         try {
-            const response = await fetch("http://localhost:3000/auth/logout", {
+            const response = await fetch("https://todo-fullstack-630q.onrender.com/auth/logout", {
                 method: "POST",
                 credentials: 'include', // This is crucial for sending cookies
             });
