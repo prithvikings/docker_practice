@@ -1,11 +1,18 @@
 import express from "express";
 import dbconnect from "./src/database/db.js";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 const app = express();
 
 const port = process.env.PORT || 3000;
+// Configure CORS to allow credentials and a specific origin
+const corsOptions = {
+  origin: "http://localhost:5173",
+  credentials: true,
+};
 
+app.use(cors(corsOptions)); // Use the cors middleware
 app.use(express.json());
 app.use(cookieParser());
 

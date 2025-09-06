@@ -3,7 +3,15 @@ import bcrypt from "bcrypt";
 const authRouter = express.Router();
 import { validateSignUpData } from "../utils/validate.js";
 import User from "../model/User.js";
+import { userAuth } from "../middlewares/auth.js";
 
+
+// Route to check authentication status
+authRouter.get("/status", userAuth, (req, res) => {
+  // If we reach this point, the userAuth middleware has already
+  // verified the token and authenticated the user.
+  res.json({ message: "Authenticated", user: req.user });
+});
 
 authRouter.post("/signup", async (req, res) => {
   try {

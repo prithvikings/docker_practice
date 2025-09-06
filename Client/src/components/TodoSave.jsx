@@ -1,8 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
+import { useNavigate, useLocation } from 'react-router-dom';
+
 export const TodoSave = () => {
-  const [description, setDescription] = useState('');
-  const [title, setTitle] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const editingTodo = location.state?.todo;
+
+  const [description, setDescription] = useState(editingTodo ? editingTodo.description : '');
+  const [title, setTitle] = useState(editingTodo ? editingTodo.title : '');
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -16,38 +22,53 @@ export const TodoSave = () => {
     setDescription(e.target.value);
   };
 
-  const handlesubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title || !description) {
+        toast.error("Title and description are required.");
+        return;
+    }
     const todoData = { title, description };
     try {
-      const response = await fetch('http://localhost:3000/api/todos', {
-        method: 'POST',
+      const url = editingTodo
+        ? `http://localhost:3000/todo/update/${editingTodo._id}`
+        : 'http://localhost:3000/todo/save';
+      const method = editingTodo ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(todoData),
+        credentials: 'include',
       });
       if (response.ok) {
+        toast.success(`Todo ${editingTodo ? 'updated' : 'saved'} successfully!`);
         setTitle('');
         setDescription('');
-        toast.success('Todo saved successfully!');
+        navigate('/');
       } else {
-        toast.error('Failed to save todo.');
+        const errorData = await response.text();
+        toast.error(`Failed to save todo: ${errorData}`);
       }
     } catch (error) {
-      toast.error('An error occurred while saving the todo.'+error.message);
+      toast.error('An error occurred while saving the todo: ' + error.message);
+      console.error(error);
     }
   };
 
   return (
     <div className='w-full p-5 rounded-md shadow-md bg-zinc-800 text-white'>
-      <h2 className='text-xl font-medium mb-4'>Save Your Todo</h2>
+      <h2 className='text-xl font-medium mb-4'>{editingTodo ? 'Edit Your Todo' : 'Save Your Todo'}</h2>
       <form 
-        onSubmit={(e) => { e.preventDefault(); /* Add your save logic here */ }}
-      className='flex flex-col gap-4 w-1/3'>
+        onSubmit={handleSubmit}
+        className='flex flex-col gap-4 w-full md:w-1/2 lg:w-1/3'
+      >
         <input
           type='text'
           placeholder='Enter your Title...'
-          className='p-2 rounded-md bg-zinc-700 text-white'
+          className='p-2 rounded-md bg-zinc-700 text-white outline-none focus:ring-2 focus:ring-sky-600'
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -56,17 +77,15 @@ export const TodoSave = () => {
           value={description}
           onChange={handleDescriptionChange}
           placeholder='Enter your description...'
-          className='p-2 rounded-md bg-zinc-700 text-white h-auto resize-none overflow-hidden'
+          className='p-2 rounded-md bg-zinc-700 text-white h-auto resize-none overflow-hidden outline-none focus:ring-2 focus:ring-sky-600'
         />
         <button
-        onClick={handlesubmit}
           type='submit'
-          className='bg-sky-600 hover:cursor-pointer hover:bg-sky-700 text-white p-2 rounded-md w-1/5 font-medium'
+          className='bg-sky-600 hover:cursor-pointer hover:bg-sky-700 text-white p-2 rounded-md w-1/2 font-medium'
         >
-          Save
+          {editingTodo ? 'Update' : 'Save'}
         </button>
       </form>
-      <Toaster position="top-right" />
     </div>
   );
 };

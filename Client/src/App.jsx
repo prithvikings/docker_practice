@@ -1,32 +1,47 @@
-import { Navbar } from "./components/Navbar";
-import { Content } from "./components/Content";
-import { TodoSave } from "./components/TodoSave";
-import { Login } from "./components/Login";
-import { Register } from "./components/Register";
+import React from 'react';
+import { Content } from "./components/Content.jsx";
+import { TodoSave } from "./components/TodoSave.jsx";
+import { Login } from "./components/Login.jsx";
+import { Register } from "./components/Register.jsx";
 import { Toaster } from "react-hot-toast";
+import { Navbar } from './components/Navbar.jsx';
+import { AuthContext, AuthProvider } from './context/AuthContext.jsx';
 
-import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Outlet, RouterProvider, Navigate } from 'react-router-dom';
 
-// Define the main layout component that includes Navbar and Outlet
+const PrivateRoute = ({ children }) => {
+    const { isLoggedIn, isLoading } = React.useContext(AuthContext);
+
+    if (isLoading) {
+        return <div className="min-h-[50vh] flex items-center justify-center text-white">Loading...</div>;
+    }
+
+    return isLoggedIn ? children : <Navigate to="/login" />;
+};
+
 const RootLayout = () => {
+  const { isLoggedIn } = React.useContext(AuthContext);
+
   return (
     <div className="min-h-screen w-full bg-zinc-700 p-4 flex flex-col gap-4">
       <Navbar />
-      <Outlet />
+      <div className="flex-grow flex items-center justify-center">
+        {/* Only render Outlet if the user is logged in or on a public route */}
+        {isLoggedIn || window.location.pathname === '/login' || window.location.pathname === '/register' ? <Outlet /> : <div className="text-white text-xl">Please log in to view this content.</div>}
+      </div>
       <Toaster position="top-right" />
     </div>
   );
 };
 
-// Define the router configuration
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <RootLayout />,
+    element: <AuthProvider><RootLayout /></AuthProvider>,
     children: [
       {
-        index: true, // This is the default child route for the parent
-        element: <Content />
+        path: "/",
+        element: <PrivateRoute><Content /></PrivateRoute>
       },
       {
         path: "/login",
@@ -34,7 +49,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/todos",
-        element: <TodoSave />
+        element: <PrivateRoute><TodoSave /></PrivateRoute>
       },
       {
         path: "/register",
@@ -44,7 +59,6 @@ const router = createBrowserRouter([
   },
 ]);
 
-// The main App component only needs to render the RouterProvider
 function App() {
   return <RouterProvider router={router} />;
 }
