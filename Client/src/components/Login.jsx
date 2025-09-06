@@ -1,15 +1,44 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { createContext, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+
+export const loggedincontext = createContext();
 
 export const Login = () => {
+
+    
+
     const [email, setemail] = useState('');
     const [password, setpassword] = useState('');
-    const handlelogin=()=>{
-        // Add your login logic here
-        alert("Logged in successfully");
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const navigate=useNavigate();
+    const handlelogin= async()=>{
+        try{
+            const response = await fetch("http://localhost:3000/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
+            const data = await response.json();
+            if(response.ok){
+                alert("Logged in successfully");
+                setIsLoggedIn(true);
+                navigate("/");
+            }else{
+                alert(data.message);
+            }
+        }catch(err){
+            console.log(err)
+        }
     }
     return (
-        <div className='w-full min-h-96 flex justify-center items-center bg-zinc-900 rounded-md'>
+        <loggedincontext.Provider value={{isLoggedIn,setIsLoggedIn}} >
+            <div className='w-full min-h-96 flex justify-center items-center bg-zinc-900 rounded-md'>
             <div className='w-[340px] p-5 rounded-md shadow-md bg-zinc-800 text-white flex flex-col gap-4 items-center'>
                 <h2 className='text-xl font-medium'>Login to Your Account</h2>
                 <form 
@@ -43,5 +72,6 @@ export const Login = () => {
                 </form>
             </div>
         </div>
+        </loggedincontext.Provider>
     );
 };

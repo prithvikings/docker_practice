@@ -1,9 +1,13 @@
 import React from "react";
 import { Button } from "./ui/button";
-import { useState } from "react";
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { loggedincontext } from "./Login";
 export const Navbar = () => {
-  const [islogin, setIslogin] = useState(true);
+
+
+  const {islogin,setIslogin}=useContext(loggedincontext);
+
   const navigate=useNavigate();
 const handlehome=()=>{
   navigate("/");
