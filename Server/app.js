@@ -8,7 +8,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 // Configure CORS to allow credentials and a specific origin
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: "https://todo-fullstack-630q.onrender.com/auth/status",
   credentials: true,
 };
 
