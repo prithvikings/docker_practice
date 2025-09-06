@@ -38,8 +38,12 @@ authRouter.post("/signup", async (req, res) => {
     const token = await savedUser.getJWT();
 
     res.cookie("token", token, {
-      expires: new Date(Date.now() + 8 * 3600000),
-    });
+  expires: new Date(Date.now() + 8 * 3600000),
+  httpOnly: true,        // prevents JS access
+  secure: true,          // ✅ required for HTTPS
+  sameSite: "None",      // ✅ required for cross-site cookies
+});
+
 
     res.json({ message: "User Added successfully!", data: savedUser });
   } catch (err) {
@@ -61,8 +65,12 @@ authRouter.post("/login", async (req, res) => {
       const token = await user.getJWT();
 
       res.cookie("token", token, {
-        expires: new Date(Date.now() + 8 * 3600000),
-      });
+  expires: new Date(Date.now() + 8 * 3600000),
+  httpOnly: true,        // prevents JS access
+  secure: true,          // ✅ required for HTTPS
+  sameSite: "None",      // ✅ required for cross-site cookies
+});
+
       res.send(user);
     } else {
       throw new Error("Invalid credentials");
@@ -74,8 +82,12 @@ authRouter.post("/login", async (req, res) => {
 
 authRouter.post("/logout", async (req, res) => {
   res.cookie("token", null, {
-    expires: new Date(Date.now()),
-  });
+  expires: new Date(Date.now()),
+  httpOnly: true,
+  secure: true,
+  sameSite: "None",
+});
+
   res.send("Logout Successful!!");
 });
 
