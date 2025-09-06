@@ -12,7 +12,7 @@ export const Register = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:3000/auth/signup", {
+      const response = await fetch("https://todo-fullstack-630q.onrender.com/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
