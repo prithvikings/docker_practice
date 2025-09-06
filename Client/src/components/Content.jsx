@@ -14,7 +14,7 @@ export const Content = () => {
     const fetchTodos = async () => {
       setLoading(true);
       try {
-        const response = await fetch("http://localhost:3000/todo/get", {
+        const response = await fetch("https://todo-fullstack-630q.onrender.com/todo/get", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -43,7 +43,7 @@ export const Content = () => {
 
   const handleDelete = async (id) => {
     try {
-      const response = await fetch(`http://localhost:3000/todo/delete/${id}`, {
+      const response = await fetch(`https://todo-fullstack-630q.onrender.com/todo/delete/${id}`, {
         method: "DELETE",
         credentials: 'include',
       });
