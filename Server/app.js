@@ -6,14 +6,12 @@ import cors from "cors";
 const app = express();
 
 const port = process.env.PORT || 3000;
-// Configure CORS to allow credentials and a specific origin
 const corsOptions = {
-  origin: "https://your-frontend-domain.com", // no trailing slash
+  origin: "https://todo-fullstack-frontend.onrender.com", // ✅ your frontend domain
   credentials: true,
 };
 
-
-app.use(cors(corsOptions)); // Use the cors middleware
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 
