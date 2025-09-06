@@ -31,8 +31,8 @@ export const TodoSave = () => {
     const todoData = { title, description };
     try {
       const url = editingTodo
-        ? `http://localhost:3000/todo/update/${editingTodo._id}`
-        : 'http://localhost:3000/todo/save';
+        ? `https://todo-fullstack-630q.onrender.com/todo/update/${editingTodo._id}`
+        : 'https://todo-fullstack-630q.onrender.com/todo/save';
       const method = editingTodo ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
